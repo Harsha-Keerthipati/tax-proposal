@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Proposal for Babai — Modernizing Your Tax Practice</title>
+<meta name="description" content="A proposal from Harsha: tools and strategies to automate Babai's California tax practice and bring in new clients — for about $15–23/month." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: { blue: '#1e40af', green: '#059669', amber: '#d97706' },
+          ink: '#0f172a', muted: '#64748b', line: '#e2e8f0', mist: '#f8fafc'
+        },
+        fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+      }
+    }
+  }
+</script>
+<style>
+  :root { --blue:#1e40af; --green:#059669; --amber:#d97706; --bg:#f8fafc; --surface:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; }
+  * { -webkit-font-smoothing: antialiased; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.7; }
+  section { scroll-margin-top: 84px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 1px 3px rgba(15,23,42,.06); }
+  .tag { display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px; line-height:1; }
+  .tag-blue { background:#dbeafe; color:#1e40af; }
+  .tag-purple { background:#ede9fe; color:#6d28d9; }
+  .tag-green { background:#d1fae5; color:#047857; }
+  .tag-amber { background:#fef3c7; color:#b45309; }
+  .cmp { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:4px; }
+  @media (max-width:640px){ .cmp { grid-template-columns:1fr; } }
+  .cmp .without { background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:14px 16px; }
+  .cmp .with { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:14px 16px; }
+  .cmp-label { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px; }
+  .without .cmp-label { color:#dc2626; }
+  .with .cmp-label { color:#059669; }
+  .cmp ul { margin:0; padding:0; list-style:none; }
+  .cmp li { position:relative; padding-left:20px; margin:7px 0; font-size:14.5px; color:#334155; line-height:1.55; }
+  .cmp li::before { position:absolute; left:0; top:1px; font-weight:700; }
+  .without li::before { content:'\2715'; color:#ef4444; font-size:12px; }
+  .with li::before { content:'\2713'; color:#059669; }
+  .impact { margin-top:18px; border-left:3px solid var(--green); background:#f0fdf4; padding:12px 16px; border-radius:0 8px 8px 0; font-size:15.5px; font-weight:600; color:#065f46; }
+  .navlink { color:var(--muted); font-weight:500; transition:color .2s; }
+  .navlink:hover { color:var(--ink); }
+  .navlink.active { color:var(--blue); }
+  .faq-item { border-bottom:1px solid var(--line); }
+  .faq-q { width:100%; text-align:left; display:flex; justify-content:space-between; align-items:center; gap:16px; padding:18px 2px; font-weight:600; cursor:pointer; background:none; border:none; color:var(--ink); font-size:16px; font-family:inherit; }
+  .faq-arrow { transition:transform .25s; flex-shrink:0; color:var(--muted); }
+  .faq-item.open .faq-arrow { transform:rotate(180deg); }
+  .faq-answer { max-height:0; overflow:hidden; transition:max-height .3s ease; }
+  .faq-answer-inner { padding:0 2px 20px; color:#334155; font-size:15.5px; }
+  .faq-answer-inner p { margin:0 0 10px; }
+  .faq-answer-inner ul { margin:8px 0; padding-left:20px; list-style:disc; }
+  .faq-answer-inner li { margin:4px 0; }
+  .reveal { opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.visible { opacity:1; transform:none; }
+  #toTop { position:fixed; right:20px; bottom:20px; z-index:40; opacity:0; pointer-events:none; transition:opacity .3s, transform .3s; transform:translateY(8px); }
+  #toTop.show { opacity:1; pointer-events:auto; transform:none; }
+  .modal { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(15,23,42,.55); z-index:60; }
+  .modal.open { display:flex; }
+  table.costs { width:100%; border-collapse:collapse; font-size:14.5px; }
+  table.costs th, table.costs td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.costs thead th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); background:#f8fafc; }
+  table.costs td.cost { font-weight:600; white-space:nowrap; }
+  table.costs tr.total td { border-top:2px solid var(--ink); border-bottom:none; font-weight:700; font-size:16px; background:#f0fdf4; }
+</style>
+</head>
+<body>
+
+<!-- ===================== NAV ===================== -->
+<nav class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-line">
+  <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
+    <a href="#overview" class="font-bold tracking-tight text-ink">Proposal for <span style="color:var(--blue)">Babai</span></a>
+    <div class="hidden md:flex items-center gap-7 text-sm">
+      <a href="#overview" class="navlink">Overview</a>
+      <a href="#tools" class="navlink">Tools</a>
+      <a href="#growth" class="navlink">Growth</a>
+      <a href="#costs" class="navlink">Costs</a>
+      <a href="#faq" class="navlink">FAQ</a>
+      <a href="#approve" class="inline-flex items-center rounded-lg px-3.5 py-1.5 text-white text-sm font-semibold" style="background:var(--blue)">Get started</a>
+    </div>
+    <button id="menuBtn" class="md:hidden p-2 -mr-2" aria-label="Open menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+  <div id="mobileMenu" class="hidden md:hidden border-t border-line bg-white px-5 py-3 flex-col gap-1 text-sm">
+    <a href="#overview" class="navlink py-2">Overview</a>
+    <a href="#tools" class="navlink py-2">Tools</a>
+    <a href="#growth" class="navlink py-2">Growth</a>
+    <a href="#costs" class="navlink py-2">Costs</a>
+    <a href="#faq" class="navlink py-2">FAQ</a>
+    <a href="#approve" class="navlink py-2 font-semibold" style="color:var(--blue)">Get started</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ===================== OVERVIEW / HERO ===================== -->
+<section id="overview" class="border-b border-line bg-white">
+  <div class="max-w-5xl mx-auto px-5 pt-14 pb-12">
+    <p class="text-xs font-semibold tracking-widest uppercase mb-4" style="color:var(--blue)">A proposal from Harsha</p>
+    <h1 class="text-3xl md:text-5xl font-extrabold leading-tight tracking-tight max-w-4xl">
+      I built a plan to automate your tax practice and bring new clients to you — without hiring anyone or spending on ads.
+    </h1>
+    <p class="mt-6 text-lg text-slate-600 max-w-3xl">
+      You handle around 1,000 clients a year in California. Right now that means a lot of manual back-and-forth, document chasing, and clients calling to ask "where's my refund?" I've mapped out a set of tools and strategies that would handle all of that automatically — and keep driving new clients to you all year, not just in April.
+    </p>
+
+    <!-- animated stat band -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-10">
+      <div class="card text-center py-5">
+        <div class="text-3xl font-extrabold" style="color:var(--blue)" data-target="13">0</div>
+        <div class="text-xs text-slate-500 mt-1">Tools, built for you</div>
+      </div>
+      <div class="card text-center py-5">
+        <div class="text-3xl font-extrabold" style="color:var(--green)" data-target="10" data-prefix="~">0</div>
+        <div class="text-xs text-slate-500 mt-1">Hours/week saved in season</div>
+      </div>
+      <div class="card text-center py-5">
+        <div class="text-3xl font-extrabold" style="color:var(--amber)" data-target="0" data-prefix="$">0</div>
+        <div class="text-xs text-slate-500 mt-1">Spent on ads, ever</div>
+      </div>
+      <div class="card text-center py-5">
+        <div class="text-3xl font-extrabold text-ink" data-target="18" data-prefix="~$">0</div>
+        <div class="text-xs text-slate-500 mt-1">Approx. monthly cost to run</div>
+      </div>
+    </div>
+
+    <!-- three summary cards -->
+    <div class="grid md:grid-cols-3 gap-4 mt-6">
+      <div class="card">
+        <div class="text-2xl">⏱</div>
+        <h3 class="font-bold mt-2">Save ~10 hrs/week during tax season</h3>
+        <p class="text-sm text-slate-600 mt-1">Document chasing, reminders, status updates — all automated.</p>
+      </div>
+      <div class="card">
+        <div class="text-2xl">📈</div>
+        <h3 class="font-bold mt-2">New clients without ad spend</h3>
+        <p class="text-sm text-slate-600 mt-1">Free tools + Google ranking + referral program.</p>
+      </div>
+      <div class="card">
+        <div class="text-2xl">💰</div>
+        <h3 class="font-bold mt-2">~$15–20/month total to run</h3>
+        <p class="text-sm text-slate-600 mt-1">After a one-time build. No servers, no big subscriptions.</p>
+      </div>
+    </div>
+
+    <p class="mt-8 text-slate-500">Scroll down to see exactly what I'm proposing, what it costs, and what it would look like.</p>
+  </div>
+</section>
+
+<!-- ===================== TOOLS ===================== -->
+<section id="tools" class="max-w-5xl mx-auto px-5 py-16">
+  <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">The tools I'd build for you</h2>
+  <p class="mt-3 text-lg text-slate-600 max-w-3xl">These are 13 specific tools. Some save you time. Some make you more accurate. Some bring new clients to you on autopilot. Here's exactly what each one does.</p>
+
+  <div class="mt-10 space-y-6">
+
+    <!-- Tool 1 -->
+    <article class="card reveal">
+      <div class="flex flex-wrap items-center gap-2 mb-1.5">
+        <span class="text-xs font-bold uppercase tracking-wide text-slate-400">Tool 1</span>
+        <span class="tag tag-blue">Saves you time</span>
+        <span class="tag tag-purple">More accurate</span>
+      </div>
+      <h3 class="text-xl font-bold mb-2">AI Document Portal</h3>
+      <p class="text-slate-600 mb-4">Clients upload their W-2s, 1099s, and receipts to a secure portal instead of emailing them to you. The moment a document lands, AI reads it, extracts the numbers, cross-checks it against a checklist for that client type, and flags anything missing or inconsistent — before you even open it.</p>
+      <div class="cmp">
+        <div class="without"><div class="cmp-label">Without this</div><ul>
+          <li>You open 50 emails and manually check which docs arrived</li>
+          <li>You email back for missing items, wait, then follow up again</li>
+          <li>No single place to see who's actually ready</li>
+        </ul></div>
+        <div class="with"><div class="cmp-label">With this</div><ul>
+          <li>One dashboard — every client is green (complete), yellow (waiting on one doc), or red (missing several)</li>
+          <li>AI extracts the numbers and flags inconsistencies before you open it</li>
+          <li>Missing-document reminders send themselves automatically</li>
+        </ul></div>
+      </div>
+      <div class="impact">Saves ~2–3 hours per client during intake. Across 1,000 clients, that's 2,000–3,000 hours recovered per tax season.</div>
+    </article>
+
+    <!-- Tool 2 -->
+    <article class="card reveal">
+      <div class="flex flex-wrap items-center gap-2 mb-1.5">
+        <span class="text-xs font-bold uppercase tracking-wide text-slate-400">Tool 2</span>
+        <span class="tag tag-blue">Saves you time</span>
+        <span class="tag tag-amber">Keeps clients coming back</span>
+      </div>
+      <h3 class="text-xl font-bold mb-2">Return Status Tracker</h3>
+      <p class="text-slate-600 mb-4">A simple client-facing page (or SMS link) that shows exactly where a return is: Documents Received → Being Prepared → Under Review → Filed → Refund Issued. It updates automatically as you move a return forward.</p>
+      <div class="cmp">
+        <div class="without"><div class="cmp-label">Without this</div><ul>
+          <li>Clients call and text asking "is my return done yet?"</li>
+          <li>You or your assistant answer the same question hundreds of times</li>
+          <li>Interruptions break your focus during the busiest weeks</li>
+        </ul></div>
+        <div class="with"><div class="cmp-label">With this</div><ul>
+          <li>Clients check their own status link any time</li>
+          <li>Inbound "where's my return?" calls drop sharply</li>
+          <li>Clients feel informed — and trust you more</li>
+        </ul></div>
+      </div>
+      <div class="impact">Eliminates hundreds of inbound status calls during tax season. Clients feel more informed and trust you more.</div>
+    </article>
+
+    <!-- Tool 3 -->
+    <article class="card reveal">
+      <div class="flex flex-wrap items-center gap-2 mb-1.5">
+        <span class="text-xs font-bold uppercase tracking-wide text-slate-400">Tool 3</span>
+        <span class="tag tag-blue">Saves you time</span>
+        <span class="tag tag-green">Brings new clients</span>
+      </div>
+      <h3 class="text-xl font-bold mb-2">24/7 AI Tax Q&amp;A Chatbot</h3>
+      <p class="text-slate-600 mb-4">A chatbot trained on California tax rules, IRS guidelines, common deductions, and your specific services. It sits on your website and answers client questions around the clock — "Can I deduct my home office?", "When is the extension deadline?", "What documents do I need as a 1099 contractor?" — without you lifting a finger.</p>
+      <div class="cmp">
+        <div class="without"><div class="cmp-label">Without this</div><ul>
+          <li>Clients email or call with basic questions</li>
+          <li>You spend 20–30 minutes a day on answers that don't generate revenue</li>
+          <li>After-hours questions go unanswered until you're back</li>
+        </ul></div>
+        <div class="with"><div class="cmp-label">With this</div><ul>
+          <li>The chatbot answers instantly, 24/7</li>
+          <li>Complex or personal questions get escalated to you with a booking link</li>
+          <li>New website visitors get answered and converted into leads</li>
+        </ul></div>
+      </div>
+      <div class="impact">Handles around 80% of routine questions automatically. Converts website visitors into consult bookings without you being online.</div>
+    </article>
+
+    <!-- Tool 4 -->
+    <article class="card reveal">
+      <div class="flex flex-wrap items-center gap-2 mb-1.5">
+        <span class="text-xs font-bold uppercase tracking-wide text-slate-400">Tool 4</span>
+        <span class="tag tag-purple">More accurate</span>
+        <span class="tag tag-blue">Saves you time</span>
+      </div>
+      <h3 class="text-xl font-bold mb-2">AI Tax Law Research Assistant</h3>
+      <p class="text-slate-600 mb-4">A private AI tool (just for you, not clients) you can ask complex tax questions and get cited, accurate answers instantly. "Is a home office deductible for an S-corp owner-employee?" "What's the California treatment of bonus depreciation after the OBBBA?" It references IRS publications and California FTB rules and shows its sources.</p>
+      <div class="cmp">
+        <div class="without"><div class="cmp-label">Without this</div><ul>
+          <li>You spend 30–60 minutes hunting through IRS.gov, FTB publications, and research databases</li>
+          <li>Complex questions pile up and slow down returns</li>
+        </ul></div>
+        <div class="with"><div class="cmp-label">With this</div><ul>
+          <li>You get a cited answer in about 30 seconds</li>
+          <li>You verify the source and move on</li>
+          <li>Sources are shown, so you stay in control of accuracy</li>
+        </ul></div>
+      </div>
+      <div class="impact">Turns 30–60 minute research detours into under a minute. Over a busy season, that's hours back every week — with sources you can check.</div>
+    </article>
+
+    <!-- Tool 5 -->
+    <article class="card reveal">
+      <div class="flex flex-wrap items-center gap-2 mb-1.5">
+        <span class="text-xs font-bold uppercase tracking-wide text-slate-400">Tool 5</span>
+        <span class="tag tag-purple">More accurate</span>
+      </div>
+      <h3 class="text-xl font-bold mb-2">Audit Risk Pre-Screener</h3>
+      <p class="text-slate-600 mb-4">Before you file any return, this tool runs it through a checklist of known IRS audit triggers — high deduction ratios, unusual credits, mismatches, and patterns that statistically elevate risk. It gives a risk score (Low / Medium / Elevated / High) and flags specific areas to double-check or document better.</p>
+      <div class="cmp">
+        <div class="without"><div class="cmp-label">Without this</div><ul>
+          <li>You rely on experience and memory to catch red flags</li>
+          <li>One missed trigger can mean a client gets audited — and a midnight call to you</li>
+        </ul></div>
+        <div class="with"><div class="cmp-label">With this</div><ul>
+          <li>Every return gets a systematic pre-file scan</li>
+          <li>You catch issues before the IRS does</li>
+          <li>Clients get a "reviewed for audit risk" note that builds real trust</li>
+        </ul></div>
+      </div>
+      <div class="impact">Protects you and your clients. One avoided audit saves a client thousands — and keeps them yours for life.</div>
+    </article>
+
+    <!-- Tool 6 -->
+    <article class="card reveal">
+      <div class="flex flex-wrap items-center gap-2 mb-1.5">
+        <span class="text-xs font-bold uppercase tracking-wide text-slate-400">Tool 6</span>
+        <span class="tag tag-blue">Saves you time</span>
+        <span class="tag tag-purple">More accurate</span>
+      </div>
+      <h3 class="text-xl font-bold mb-2">Prior-Year Return Summarizer</h3>
+      <p class="text-slate-600 mb-4">At the start of each client's season, upload their prior-year return PDF. AI extracts all key numbers, income sources, and deductions taken, and flags anything that changed year over year — so you walk into every return already briefed.</p>
+      <div class="cmp">
+        <div class="without"><div class="cmp-label">Without this</div><ul>
+          <li>You spend 15–30 minutes manually reviewing last year's return for each client</li>
+          <li>Year-over-year changes are easy to miss</li>
+        </ul></div>
+        <div class="with"><div class="cmp-label">With this</div><ul>
+          <li>You get a one-page brief in about 10 seconds</li>
+          <li>Your time goes to new information, not re-reading what you already did</li>
+        </ul></div>
+      </div>
+      <div class="impact">Saves 15–30 minutes per client at the start of tax season. Across 1,000 clients, that's 250–500 hours saved.</div>
+    </article>
+
+    <!-- Tool 7 -->
+    <article class="card reveal">
+      <div class="flex flex-wrap items-center gap-2 mb-1.5">
+        <span class="text-xs font-bold uppercase tracking-wide text-slate-400">Tool 7</span>
+        <span class="tag tag-amber">Keeps clients coming back</span>
+        <span class="tag tag-green">Brings new clients</span>
+      </div>
+      <h3 class="text-xl font-bold mb-2">Automated Year-Round Email Engine</h3>
+      <p class="text-slate-600 mb-4">A 12-month automated email calendar that sends the right message at the right time — without you touching it. January: document checklist. March: deadline warning. April: post-filing referral ask. June: mid-year tips. October: year-end planning. December: last-chance deductions. All personalized by client type (individual, business, landlord).</p>
+      <div class="cmp">
+        <div class="without"><div class="cmp-label">Without this</div><ul>
+          <li>You only contact clients during tax season</li>
+          <li>They forget about you between April and January</li>
+          <li>Some quietly switch providers because they feel neglected</li>
+        </ul></div>
+        <div class="with"><div class="cmp-label">With this</div><ul>
+          <li>Clients hear from you 6–8 times a year with genuinely useful information</li>
+          <li>Retention goes up</li>
+          <li>Referrals come in year-round, not just in spring</li>
+        </ul></div>
+      </div>
+      <div class="impact">Clients who hear from you all year are far less likely to switch. Even a modest 10% retention improvement means roughly 100 of your 1,000 clients stay who might otherwise have drifted away.</div>
+    </article>
+
+    <!-- Tool 8 -->
+    <article class="card reveal">
+      <div class="flex flex-wrap items-center gap-2 mb-1.5">
+        <span class="text-xs font-bold uppercase tracking-wide text-slate-400">Tool 8</span>
+        <span class="tag tag-green">Brings new clients</span>
+      </div>
+      <h3 class="text-xl font-bold mb-2">Automated Referral Program</h3>
+      <p class="text-slate-600 mb-4">48 hours after every filed return — when the client's satisfaction is at its peak — an automated email goes out: "Thank you! If you know anyone who could use a great California tax consultant, here's your referral link. They get priority booking, and you get $50 off your next filing." Referrals are tracked automatically. Rewards are applied automatically.</p>
+      <div class="cmp">
+        <div class="without"><div class="cmp-label">Without this</div><ul>
+          <li>Happy clients mean to refer you but forget</li>
+          <li>You occasionally ask awkwardly in person</li>
+          <li>Very few referrals actually happen</li>
+        </ul></div>
+        <div class="with"><div class="cmp-label">With this</div><ul>
+          <li>Every satisfied client gets a well-timed ask at exactly the right moment</li>
+          <li>Tracking and rewards run themselves</li>
+          <li>Your referral pipeline runs all year</li>
+        </ul></div>
+      </div>
+      <div class="impact">Most new business for service professionals comes from referrals, and about 88% of people trust a recommendation from someone they know over any advertisement (Nielsen). A well-timed automatic ask makes this your highest-ROI growth channel.</div>
+    </article>
+
+    <!-- Tool 9 -->
+    <article class="card reveal">
+      <div class="flex flex-wrap items-center gap-2 mb-1.5">
+        <span class="text-xs font-bold uppercase tracking-wide text-slate-400">Tool 9</span>
+        <span class="tag tag-green">Brings new clients</span>
+      </div>
+      <h3 class="text-xl font-bold mb-2">Google Review Auto-Requester</h3>
+      <p class="text-slate-600 mb-4">After every completed return, an automated SMS goes out with a one-tap link straight to your Google Business review page — no login, no friction. Enough five-star reviews puts you at the top of "tax preparer near me" searches in your California city — permanently, for free.</p>
+      <div class="cmp">
+        <div class="without"><div class="cmp-label">Without this</div><ul>
+          <li>You have a handful of Google reviews</li>
+          <li>New clients searching Google pick the firm with 200 reviews instead of you</li>
+        </ul></div>
+        <div class="with"><div class="cmp-label">With this</div><ul>
+          <li>1,000 clients × a ~10% response rate ≈ 100 new reviews in your first year</li>
+          <li>You climb to the top of local search — and stay there</li>
+        </ul></div>
+      </div>
+      <div class="impact">Local Google ranking is the highest-value free marketing channel for a local service business. Reviews are the currency.</div>
+    </article>
+
+    <!-- Tool 10 -->
+    <article class="card reveal">
+      <div class="flex flex-wrap items-center gap-2 mb-1.5">
+        <span class="text-xs font-bold uppercase tracking-wide text-slate-400">Tool 10</span>
+        <span class="tag tag-blue">Saves you time</span>
+      </div>
+      <h3 class="text-xl font-bold mb-2">Smart Appointment Scheduler</h3>
+      <p class="text-slate-600 mb-4">A branded booking page (not generic Calendly) where clients pick their appointment type — New Client Consult, Return Review, Extension Discussion, Business Tax Planning. Each type automatically sends a tailored prep checklist so clients arrive with the right documents. SMS confirmation and a 24-hour reminder go out automatically.</p>
+      <div class="cmp">
+        <div class="without"><div class="cmp-label">Without this</div><ul>
+          <li>Scheduling happens over email tennis</li>
+          <li>Clients show up without the right documents</li>
+          <li>You lose 15 minutes of every appointment gathering info they could have prepped</li>
+        </ul></div>
+        <div class="with"><div class="cmp-label">With this</div><ul>
+          <li>Clients self-book in about 60 seconds</li>
+          <li>They arrive prepared, so appointments run efficiently</li>
+          <li>No-shows drop thanks to automatic reminders</li>
+        </ul></div>
+      </div>
+      <div class="impact">Eliminates scheduling back-and-forth. Makes every appointment more productive.</div>
+    </article>
+
+    <!-- Tool 11 -->
+    <article class="card reveal">
+      <div class="flex flex-wrap items-center gap-2 mb-1.5">
+        <span class="text-xs font-bold uppercase tracking-wide text-slate-400">Tool 11</span>
+        <span class="tag tag-blue">Saves you time</span>
+      </div>
+      <h3 class="text-xl font-bold mb-2">Auto Invoice &amp; Payment Collector</h3>
+      <p class="text-slate-600 mb-4">The moment a return is filed, an invoice generates and sends to the client with a payment link (Stripe). Unpaid after 3 days → a polite reminder. After 7 days → a firmer one. After 14 days → a final notice. Payment lands in your bank account automatically. The receipt auto-sends to the client.</p>
+      <div class="cmp">
+        <div class="without"><div class="cmp-label">Without this</div><ul>
+          <li>You manually create invoices and track who's paid</li>
+          <li>You chase people who haven't</li>
+          <li>You send awkward "just checking in" emails</li>
+        </ul></div>
+        <div class="with"><div class="cmp-label">With this</div><ul>
+          <li>Invoicing and reminders are fully automatic</li>
+          <li>Money hits your account and you simply get notified</li>
+          <li>Nothing else required from you</li>
+        </ul></div>
+      </div>
+      <div class="impact">Automated billing can cut invoice processing time by up to 75% and gets you paid faster — with zero awkward follow-up from you.</div>
+    </article>
+
+    <!-- Tool 12 -->
+    <article class="card reveal">
+      <div class="flex flex-wrap items-center gap-2 mb-1.5">
+        <span class="text-xs font-bold uppercase tracking-wide text-slate-400">Tool 12</span>
+        <span class="tag tag-green">Brings new clients</span>
+        <span class="text-xs text-slate-400">(more revenue from existing clients)</span>
+      </div>
+      <h3 class="text-xl font-bold mb-2">Client Upsell Identifier</h3>
+      <p class="text-slate-600 mb-4">After each return is processed, the system scans the client's data for upsell opportunities and queues a personalized email. 1099 income with no quarterly payments → quarterly estimated-tax service. LLC with growing profit → S-corp election opportunity. Rental income → depreciation review. It converts one-time filing clients into year-round advisory clients.</p>
+      <div class="cmp">
+        <div class="without"><div class="cmp-label">Without this</div><ul>
+          <li>You know these opportunities exist but can't review 1,000 returns to find them</li>
+          <li>Easy revenue quietly slips away each year</li>
+        </ul></div>
+        <div class="with"><div class="cmp-label">With this</div><ul>
+          <li>The system flags every opportunity automatically</li>
+          <li>You review the queue, approve, and send in one click</li>
+          <li>Revenue per client goes up without adding a single client</li>
+        </ul></div>
+      </div>
+      <div class="impact">Advisory services often command 3–5× the fee of basic filing. Converting even 10% of your 1,000 clients to advisory is major revenue growth.</div>
+    </article>
+
+    <!-- Tool 13 -->
+    <article class="card reveal">
+      <div class="flex flex-wrap items-center gap-2 mb-1.5">
+        <span class="text-xs font-bold uppercase tracking-wide text-slate-400">Tool 13</span>
+        <span class="tag tag-green">Brings new clients</span>
+      </div>
+      <h3 class="text-xl font-bold mb-2">Free SEO Traffic Tools (10 calculators)</h3>
+      <p class="text-slate-600 mb-4">Ten free, public tax calculators hosted on your website — Self-Employed Tax Estimator, W-2 vs 1099 Comparison, Home Office Deduction, Mileage Deduction, LLC vs S-Corp Savings, Quarterly Tax Estimator, Audit Risk Checker, Rental Income Estimator, Extension Penalty Calculator, and a 2026 Deadline Calendar. Each targets a specific low-competition Google keyword. Under each tool: "Need a pro to handle this for you? Book a free consult →"</p>
+      <div class="cmp">
+        <div class="without"><div class="cmp-label">Without this</div><ul>
+          <li>New clients find you only through word of mouth or by already knowing your name</li>
+        </ul></div>
+        <div class="with"><div class="cmp-label">With this</div><ul>
+          <li>Someone in California searches "S-corp vs LLC tax calculator" at 11pm</li>
+          <li>Your tool is on page one of Google — they use it, trust you, and book</li>
+          <li>You were asleep the whole time</li>
+        </ul></div>
+      </div>
+      <div class="impact">This exact strategy is proven — SiteGPT's founder built a library of free tools targeting low-competition keywords and now draws around 50,000 visitors a month (about 90% of his traffic) with zero ad spend. Even a fraction of that, from your 10 tools, is a steady stream of new local clients.</div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ===================== GROWTH ===================== -->
+<section id="growth" class="bg-white border-y border-line">
+  <div class="max-w-5xl mx-auto px-5 py-16">
+    <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">How this brings you new clients — without spending a dollar on ads</h2>
+    <p class="mt-3 text-lg text-slate-600 max-w-3xl">Everything above makes you more efficient. These strategies make you more visible. Here's how new clients find you, choose you, and stay with you.</p>
+
+    <div class="mt-10 space-y-6">
+
+      <!-- Strategy 1 -->
+      <div class="card reveal">
+        <div class="flex items-start gap-4">
+          <div class="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white font-bold" style="background:var(--blue)">1</div>
+          <div>
+            <h3 class="text-lg font-bold">The Free Tools Google Strategy</h3>
+            <p class="mt-2 text-slate-600"><span class="font-semibold text-ink">How it works:</span> Each of the 10 free calculators targets a specific term California taxpayers type into Google. Terms like "self employed tax calculator California" or "1099 vs W-2 calculator" get thousands of monthly searches but almost no real competition — mostly big sites that rank on domain authority, not because they target that exact term. A locally focused site with genuinely useful tools can reach page one within 3–6 months.</p>
+            <p class="mt-3 text-slate-600"><span class="font-semibold text-ink">Why it compounds:</span> Once ranked, a Google result sends traffic 24/7 with no ongoing cost. One tool might bring 500 visitors a month; ten tools working together could realistically draw several thousand California taxpayers to your site every month — many of whom need exactly what you offer.</p>
+            <p class="mt-3 text-sm font-semibold" style="color:var(--green)">Cost: $0 ongoing. One-time build.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Strategy 2 -->
+      <div class="card reveal">
+        <div class="flex items-start gap-4">
+          <div class="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white font-bold" style="background:var(--blue)">2</div>
+          <div>
+            <h3 class="text-lg font-bold">Automated Referral Flywheel</h3>
+            <p class="mt-2 text-slate-600"><span class="font-semibold text-ink">How it works:</span> After every filed return — the happiest moment in the relationship — an automated referral ask goes out. The client gets a unique link; each successful referral earns them $50 off their next filing. The new client books directly. No manual tracking, no awkward asks.</p>
+            <p class="mt-3 text-slate-600"><span class="font-semibold text-ink">Why it compounds:</span> Referred clients tend to be more loyal and more profitable than clients you acquire any other way (Wharton School research). Each happy client can send 2–3 referrals over the years. With 1,000 clients, even a 5% annual referral rate is 50 new clients a year from this channel alone.</p>
+            <p class="mt-3 text-sm font-semibold" style="color:var(--green)">Cost: ~$0.008 per SMS via Twilio. $50 credit per successful referral (which you earn back in year two of that client's fees).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Strategy 3 -->
+      <div class="card reveal">
+        <div class="flex items-start gap-4">
+          <div class="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white font-bold" style="background:var(--blue)">3</div>
+          <div>
+            <h3 class="text-lg font-bold">Google Reviews → Local Search Dominance</h3>
+            <p class="mt-2 text-slate-600"><span class="font-semibold text-ink">How it works:</span> After every return, an automated SMS asks the client for a Google review — direct link, one tap, no login.</p>
+            <p class="mt-3 text-slate-600"><span class="font-semibold text-ink">Why it matters:</span> "Tax preparer near me" searches have huge local intent. A preparer with 200+ reviews and a 4.8 rating ranks at the top of Google Maps and the Local Pack — often above paid ads. That's free, permanent visibility.</p>
+            <p class="mt-3 text-slate-600"><span class="font-semibold text-ink">Timeline:</span> At 1,000 clients a year and a ~10% response rate, that's about 100 new reviews per season. After year one you likely dominate local search for your city.</p>
+            <p class="mt-3 text-sm font-semibold" style="color:var(--green)">Cost: ~$0.008 per SMS.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Strategy 4 -->
+      <div class="card reveal">
+        <div class="flex items-start gap-4">
+          <div class="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white font-bold" style="background:var(--blue)">4</div>
+          <div>
+            <h3 class="text-lg font-bold">Year-Round Email = Year-Round Retention</h3>
+            <p class="mt-2 text-slate-600"><span class="font-semibold text-ink">How it works:</span> The automated email calendar keeps you top-of-mind all 12 months, not just April. Clients who hear from their preparer regularly are far less likely to switch — and far more likely to refer.</p>
+            <p class="mt-3 text-slate-600"><span class="font-semibold text-ink">The emails that drive the most value:</span></p>
+            <ul class="mt-1 ml-1 text-slate-600 space-y-1">
+              <li>• October year-end planning email → generates advisory consult bookings</li>
+              <li>• Post-filing referral email → highest-converting referral ask</li>
+              <li>• December last-chance deductions email → drives urgency + goodwill</li>
+            </ul>
+            <p class="mt-3 text-sm font-semibold" style="color:var(--green)">Cost: $0 on Brevo's free tier (up to 9,000 emails/month).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Strategy 5 -->
+      <div class="card reveal">
+        <div class="flex items-start gap-4">
+          <div class="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white font-bold" style="background:var(--blue)">5</div>
+          <div>
+            <h3 class="text-lg font-bold">LinkedIn Tax Tips → Authority Building</h3>
+            <p class="mt-2 text-slate-600"><span class="font-semibold text-ink">How it works:</span> One short LinkedIn post a week, in plain English, about a California tax topic. "3 deductions most California freelancers miss." "S-corp election deadline is March 15 — here's what that means." "The IRS just changed bonus depreciation — here's what it means for small business owners."</p>
+            <p class="mt-3 text-slate-600">Over 3–6 months you build a reputation as the go-to California tax expert on LinkedIn. Posts get shared. New potential clients find you. You don't need thousands of followers — even 200 engaged connections can generate meaningful referrals.</p>
+            <p class="mt-3 text-sm font-semibold" style="color:var(--green)">Cost: $0. Time: ~30 minutes/week.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================== COSTS ===================== -->
+<section id="costs" class="max-w-5xl mx-auto px-5 py-16">
+  <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">What this actually costs — completely honest</h2>
+  <p class="mt-3 text-lg text-slate-600 max-w-3xl">No hidden fees. No "it depends." Here's the exact monthly cost to run everything I'm proposing, once it's built.</p>
+
+  <div class="card reveal mt-10 p-0 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="costs">
+        <thead>
+          <tr><th>Tool / Service</th><th>What it's for</th><th>Monthly cost</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>GitHub Pages (hosting)</td><td>Website + all tools live here</td><td class="cost">$0</td></tr>
+          <tr><td>Custom domain</td><td>Professional web address (e.g. yourname-tax.com)</td><td class="cost">~$1/mo ($12/yr)</td></tr>
+          <tr><td>Brevo (email automation)</td><td>Year-round email sequences, reminders, referral emails</td><td class="cost">$0 <span class="font-normal text-slate-400">(to 9,000/mo)</span></td></tr>
+          <tr><td>Google Apps Script</td><td>Automation engine — connects Gmail, Sheets, Drive</td><td class="cost">$0</td></tr>
+          <tr><td>Google Drive</td><td>Secure client document storage</td><td class="cost">$0 <span class="font-normal text-slate-400">(15GB)</span></td></tr>
+          <tr><td>Twilio (SMS)</td><td>Status updates, review requests, reminders</td><td class="cost">~$8–12/mo</td></tr>
+          <tr><td>Stripe (payments)</td><td>Auto-invoicing + payment collection</td><td class="cost">2.9% + $0.30 <span class="font-normal text-slate-400">/payment</span></td></tr>
+          <tr><td>Calendly (scheduling)</td><td>Branded appointment booking</td><td class="cost">$0 <span class="font-normal text-slate-400">(free tier)</span></td></tr>
+          <tr><td>HubSpot CRM</td><td>Client contact management, referral tracking</td><td class="cost">$0 <span class="font-normal text-slate-400">(free forever)</span></td></tr>
+          <tr><td>Claude API (AI chatbot)</td><td>The Q&amp;A chatbot on the website</td><td class="cost">~$6–10/mo</td></tr>
+          <tr><td>Google My Business</td><td>Local search visibility + reviews</td><td class="cost">$0</td></tr>
+          <tr><td>Canva (graphics)</td><td>Social media visuals, email headers</td><td class="cost">$0 <span class="font-normal text-slate-400">(free tier)</span></td></tr>
+          <tr class="total"><td>TOTAL</td><td>Everything above, running every month</td><td class="cost">~$15–23/mo</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="mt-2 text-sm text-slate-500">Excludes Stripe's percentage fees, which come out of payments you receive (so you never pay them out of pocket).</p>
+
+  <!-- callout boxes -->
+  <div class="grid md:grid-cols-2 gap-4 mt-8">
+    <div class="card reveal">
+      <h3 class="font-bold">What about Make.com or Zapier?</h3>
+      <p class="mt-2 text-slate-600 text-sm">Earlier proposals often recommend Make.com (~$20/month) or Zapier (~$30–50/month) as the automation backbone. I've replaced both with Google Apps Script, which is completely free and does the same job for a practice of this size. The only tradeoff: initial setup takes slightly more time — but once it's running, it runs forever at $0.</p>
+    </div>
+    <div class="card reveal">
+      <h3 class="font-bold">What does it cost to build?</h3>
+      <p class="mt-2 text-slate-600 text-sm">Building everything is a one-time project. I'm not quoting a price here — that's a separate conversation once you've decided you want to move forward. What I can say is: most of these tools are built using free AI coding tools, and the infrastructure costs nothing. The investment is time, not money.</p>
+    </div>
+  </div>
+
+  <!-- one-time vs ongoing -->
+  <div class="grid md:grid-cols-2 gap-4 mt-8">
+    <div class="card reveal">
+      <h3 class="font-bold flex items-center gap-2"><span class="tag tag-blue">One-time</span> Build phase</h3>
+      <ul class="mt-3 space-y-2 text-sm text-slate-600">
+        <li>• Set up GitHub repository and deploy site</li>
+        <li>• Configure Brevo email sequences</li>
+        <li>• Set up Google Apps Script automations</li>
+        <li>• Connect Stripe payment links</li>
+        <li>• Configure Twilio SMS flows</li>
+        <li>• Set up Google My Business profile</li>
+        <li>• Build and publish the 10 free SEO tools</li>
+        <li>• Set up referral tracking in HubSpot</li>
+      </ul>
+    </div>
+    <div class="card reveal">
+      <h3 class="font-bold flex items-center gap-2"><span class="tag tag-green">Ongoing</span> Monthly, mostly automated</h3>
+      <ul class="mt-3 space-y-2 text-sm text-slate-600">
+        <li>• Review dashboard ~5 min/day</li>
+        <li>• Update one email template per quarter</li>
+        <li>• Add one blog post per month (optional, helps SEO)</li>
+        <li>• Update tax brackets once per year in January</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FAQ ===================== -->
+<section id="faq" class="bg-white border-y border-line">
+  <div class="max-w-3xl mx-auto px-5 py-16">
+    <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">Questions you probably have</h2>
+    <p class="mt-3 text-lg text-slate-600">I tried to anticipate every question a tax consultant would ask about these tools. Click any question to see the answer.</p>
+
+    <input id="faqSearch" type="text" placeholder="Search questions…" class="mt-6 w-full rounded-lg border border-line px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" />
+
+    <div class="mt-6" id="faqList">
+
+      <div class="faq-item">
+        <button class="faq-q"><span>What exactly is an "audit trigger" and how would the tool know which ones to flag?</span><svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>An audit trigger is a pattern on a tax return that the IRS's automated scoring system — called the DIF (Discriminant Information Function) — flags for closer review. It compares your return statistically against thousands of similar returns.</p>
+          <p>Common triggers the tool would check for:</p>
+          <ul>
+            <li>Home office deduction that's unusually large relative to total home size</li>
+            <li>Vehicle expenses over $10,000 without adequate documentation</li>
+            <li>Business meals/entertainment over 2% of gross income</li>
+            <li>Cash-based business income (restaurants, salons, contractors)</li>
+            <li>Large charitable donations relative to income</li>
+            <li>Schedule C losses reported multiple years in a row</li>
+            <li>Foreign accounts or income, and cryptocurrency transactions</li>
+            <li>Income that doesn't match 1099s the IRS already received from payers</li>
+          </ul>
+          <p>The tool doesn't connect to the IRS — it uses a rules-based checklist built from publicly known IRS audit statistics and IRS Data Book reports, which the IRS publishes every year. When tax rules change, the checklist gets updated manually (once a year, takes about an hour).</p>
+        </div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span>Tax laws change every year. How would these tools stay accurate?</span><svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>This is the most important question to ask, and I'm glad you would ask it.</p>
+          <p>The tools use hardcoded values for 2025/2026 — tax brackets, standard deductions, mileage rates, California FTB brackets. They don't update themselves automatically.</p>
+          <p>Here's what keeping them current looks like in practice: every October/November the IRS publishes its annual Revenue Procedure with updated numbers. Every January the IRS announces the new standard mileage rate. California FTB publishes updated brackets in the fall.</p>
+          <p>Updating the tools takes about 1 hour per year — I find the new numbers and paste them into the right places in the code. I've built the code with clear comments marking every value that changes annually. It's a simple, predictable annual maintenance task.</p>
+          <p>What never changes is the underlying math: how self-employment tax is calculated, how depreciation works, how the home office deduction is structured. We're just updating the specific dollar thresholds each year.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span>Is Google Drive secure enough for storing client tax documents?</span><svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>For a solo practice, yes — with the right setup.</p>
+          <p>Google Drive encrypts files in transit (TLS) and at rest (AES-256). Access is logged and auditable. You can revoke any client's access instantly. It's the same encryption standard used by major banks.</p>
+          <p>The setup that works: each client gets their own Google Drive folder shared only with them and you. They upload documents directly to their folder. You see everything in one organized Drive.</p>
+          <p>What you should NOT do: accept documents as email attachments (standard email is not encrypted in transit) or share a single folder with multiple clients.</p>
+          <p>For practices that want the highest level of security, there are purpose-built tools like SmartVault or TaxDome with SOC 2 compliance, client portals, and e-signature built in — but those cost $800–$2,000/year. Google Drive is a solid, free starting point that's appropriate for most individual and small-business tax clients.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span>Does the AI chatbot give real tax advice? Could I get in trouble if it says something wrong?</span><svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>The chatbot is designed specifically to avoid giving specific tax advice. It's configured with a system prompt that instructs it to:</p>
+          <ul>
+            <li>Answer general "how does X work" questions</li>
+            <li>Explain tax concepts and IRS rules</li>
+            <li>Tell clients what documents they need</li>
+            <li>Always direct specific "what should I do" questions to you</li>
+          </ul>
+          <p>It adds a disclaimer to every response: "This is general information only, not tax advice specific to your situation. For advice that applies to you, book a consultation."</p>
+          <p>This is the same approach used by every major tax software company's chatbot. The legal exposure is low because you're not holding the chatbot out as a licensed tax advisor — it's an information tool that funnels people to the actual professional (you).</p>
+          <p>That said, I'd recommend having your professional liability insurance provider review the chatbot's disclaimer language before launch, just to be thorough.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span>What's the difference between this and just using TaxDome or a practice management tool?</span><svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>TaxDome is excellent — it's purpose-built for tax professionals and costs around $800–$1,200/year. It does many of the same things I'm proposing. The difference is:</p>
+          <ul>
+            <li><strong>Cost:</strong> what I'm proposing costs $15–23/month ($180–$276/year) vs $800–$1,200/year for TaxDome.</li>
+            <li><strong>Customization:</strong> a custom-built system can be tailored exactly to how you work. TaxDome is designed for the average tax firm, not specifically for your workflow.</li>
+            <li><strong>The traffic tools:</strong> TaxDome doesn't build you free SEO calculator tools that rank on Google and bring new clients. That's unique to this — and potentially the highest-value piece.</li>
+            <li><strong>Ownership:</strong> you own the code. No vendor can change pricing, deprecate features, or shut down your system.</li>
+          </ul>
+          <p>If you're already paying for TaxDome and love it, I can build just the client-facing and traffic-driving pieces on top of it. This isn't an all-or-nothing proposal.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span>What about clients who aren't tech-savvy? Will they be able to use a portal?</span><svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Genuinely great question. Tech resistance is real, especially with older clients. Here's how to handle it:</p>
+          <p><strong>For the document portal:</strong> Google Drive is something most people already know. You can offer a fallback — they can still drop off physical documents or scan and email, and you upload for them. The portal is a convenience option, not a requirement.</p>
+          <p><strong>For the status tracker:</strong> it's a simple SMS link. "Click here to check your return status." Even the least tech-savvy clients can tap a link and see "Your return was filed on April 8, 2026."</p>
+          <p><strong>For the chatbot:</strong> completely optional. It's for new visitors and clients who want quick answers. If a client prefers to call, they call — nothing changes.</p>
+          <p>In practice, about 70% of clients adopt self-serve tools when they're genuinely easy to use. The other 30% you continue to serve exactly as before. The tools reduce your workload for the 70%, which frees up more time for the 30% who need hands-on attention.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span>How does the referral program work legally? Can I pay clients for referrals in California?</span><svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Good instinct to ask. The short answer: modest client incentives (discounts off future services, gift cards) are generally fine. Paying cash referral fees to non-professionals for directing tax or accounting clients is where it gets complicated.</p>
+          <p><strong>For tax preparers who are not California-licensed CPAs:</strong></p>
+          <ul>
+            <li>Referral discount programs ("$50 off your next filing for each referral") are generally permissible</li>
+            <li>Cash payments to clients for referrals are generally allowed</li>
+          </ul>
+          <p><strong>For California CPAs:</strong></p>
+          <ul>
+            <li>The California Board of Accountancy has specific rules about fee-splitting</li>
+            <li>Referral fees to non-CPA third parties for audit or review work are restricted</li>
+            <li>For tax preparation specifically, modest client incentives are typically acceptable</li>
+            <li>Always verify current California Board of Accountancy guidance before launching</li>
+          </ul>
+          <p>Safest structure: "$50 credit toward your next filing" (not cash). Document the program in writing. Don't tie any reward to a percentage of the referred client's fees. Run the structure past your professional liability insurer before launch — most will sign off on a simple discount program quickly.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span>I don't want to be locked into tools that might shut down or get expensive. What's the risk?</span><svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Smart concern. Here's the risk profile of each tool I'm recommending:</p>
+          <p><strong>No real risk of shutdown or price change:</strong> GitHub Pages (owned by Microsoft, stable 10+ years), Google Apps Script (free, baked into Workspace), Google Drive (same), Stripe (2.9% is industry standard and hasn't changed meaningfully in years).</p>
+          <p><strong>Low risk:</strong> Brevo (publicly traded, free tier stable, easy to migrate), HubSpot CRM (publicly traded, free tier stable 8+ years), Twilio (publicly traded, pay-as-you-go pricing protects against sudden jumps).</p>
+          <p><strong>Mitigation strategy:</strong> your client data (contacts, email history, documents) all lives in Google Workspace — which you own. If any individual tool shuts down or gets too expensive, you swap it out. The underlying system — your client list, your content, your automation logic — doesn't live inside any single vendor.</p>
+          <p>This is exactly why I avoided recommending an all-in-one platform like TaxDome as the sole backbone — the convenience of one tool is outweighed by the vendor-dependency risk.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span>How long would it take to build all of this? And what would the rollout look like?</span><svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>If we move forward, I'd propose a phased rollout over 6–8 weeks:</p>
+          <p><strong>Phase 1 (Weeks 1–2) — Core ops:</strong> document portal, return status tracker, auto invoice + Stripe payment links, smart appointment scheduler.</p>
+          <p><strong>Phase 2 (Weeks 3–4) — AI tools:</strong> 24/7 chatbot, AI research assistant (for you), audit risk pre-screener, prior-year return summarizer.</p>
+          <p><strong>Phase 3 (Weeks 5–6) — Growth engine:</strong> automated email sequences, referral program + tracking, Google review auto-requester, 10 SEO calculator tools published.</p>
+          <p><strong>Phase 4 (Weeks 7–8) — Polish &amp; handover:</strong> test everything end to end, train you on the dashboard, write a maintenance guide for annual bracket updates, submit the site to Google Search Console.</p>
+          <p>You'd start seeing operational benefits from Phase 1 immediately. The traffic/SEO benefits from Phase 3 kick in over 3–6 months as Google indexes the tools.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span>Once it's built, how much of my time does it take to maintain?</span><svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>This is the whole point of the design — close to zero.</p>
+          <p><strong>Daily:</strong> glance at your dashboard (5 minutes). See who's red/yellow/green on document status. See if any invoices are unpaid.</p>
+          <p><strong>Weekly:</strong> check if any chatbot conversations escalated a question you should follow up on (5 minutes).</p>
+          <p><strong>Monthly:</strong> nothing mandatory. Optionally post one LinkedIn tip.</p>
+          <p><strong>Annually:</strong> update tax brackets in January when the IRS publishes new numbers (1 hour, or I can do it for you).</p>
+          <p>Everything else — emails, SMS, invoice reminders, referral asks, review requests, document chasing — runs itself.</p>
+        </div></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================== APPROVE ===================== -->
+<section id="approve" class="max-w-3xl mx-auto px-5 py-20 text-center">
+  <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">Ready to move forward — or want to talk it through?</h2>
+  <p class="mt-4 text-lg text-slate-600">If this makes sense to you, I'd love to start building. If you have questions I haven't answered here, let's talk. Either way, your next step is easy.</p>
+  <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+    <button data-open="yesModal" class="rounded-xl px-6 py-3.5 text-white font-semibold text-lg shadow-sm" style="background:var(--green)">Yes, let's do this →</button>
+    <button data-open="qModal" class="rounded-xl px-6 py-3.5 font-semibold text-lg border border-line bg-white text-ink">I have more questions →</button>
+  </div>
+  <p class="mt-5 text-sm text-slate-500">There's no commitment in clicking either button. This is just a proposal — the decision is yours.</p>
+</section>
+
+</main>
+
+<footer class="border-t border-line bg-white">
+  <div class="max-w-5xl mx-auto px-5 py-8 text-center text-sm text-slate-500">
+    Built by Harsha, for Babai · A proposal, not a contract · You decide.
+  </div>
+</footer>
+
+<!-- back to top -->
+<button id="toTop" aria-label="Back to top" class="w-11 h-11 rounded-full bg-ink text-white shadow-lg flex items-center justify-center" style="background:var(--ink)">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+</button>
+
+<!-- modals -->
+<div class="modal" id="yesModal">
+  <div class="card max-w-md w-full text-center" style="padding:32px">
+    <div class="text-4xl">🎉</div>
+    <h3 class="text-xl font-bold mt-3">That's great to hear, Babai!</h3>
+    <p class="mt-3 text-slate-600">Give me a call whenever you're ready and we'll set up a time to start. You already have my number.</p>
+    <p class="mt-3 font-semibold">— Harsha</p>
+    <button data-close="yesModal" class="mt-6 rounded-lg px-5 py-2.5 text-white font-semibold" style="background:var(--blue)">Close</button>
+  </div>
+</div>
+
+<div class="modal" id="qModal">
+  <div class="card max-w-md w-full text-center" style="padding:32px">
+    <div class="text-4xl">📞</div>
+    <h3 class="text-xl font-bold mt-3">No problem at all.</h3>
+    <p class="mt-3 text-slate-600">Give me a call whenever it suits you and we'll talk through anything on your mind — you already have my number.</p>
+    <p class="mt-3 font-semibold">— Harsha</p>
+    <button data-close="qModal" class="mt-6 rounded-lg px-5 py-2.5 font-semibold border border-line bg-white text-ink">Close</button>
+  </div>
+</div>
+
+<script>
+  // ---- mobile menu ----
+  const menuBtn = document.getElementById('menuBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  menuBtn.addEventListener('click', () => {
+    mobileMenu.classList.toggle('hidden');
+    mobileMenu.classList.toggle('flex');
+  });
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    mobileMenu.classList.add('hidden');
+    mobileMenu.classList.remove('flex');
+  }));
+
+  // ---- animated counters ----
+  function animateCounter(el) {
+    const target = +el.dataset.target;
+    const pre = el.dataset.prefix || '';
+    const suf = el.dataset.suffix || '';
+    const dur = 1400, start = performance.now();
+    function tick(now) {
+      const p = Math.min((now - start) / dur, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = pre + Math.round(eased * target).toLocaleString() + suf;
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  document.querySelectorAll('[data-target]').forEach(animateCounter);
+
+  // ---- reveal on scroll ----
+  const revObs = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add('visible'); revObs.unobserve(en.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+  // ---- scroll spy (active nav link) ----
+  const navlinks = [...document.querySelectorAll('.navlink')];
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        const id = en.target.id;
+        navlinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + id));
+      }
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+
+  // ---- FAQ accordion ----
+  document.querySelectorAll('.faq-item').forEach(item => {
+    const q = item.querySelector('.faq-q');
+    const ans = item.querySelector('.faq-answer');
+    q.addEventListener('click', () => {
+      const open = item.classList.toggle('open');
+      ans.style.maxHeight = open ? ans.scrollHeight + 'px' : '0px';
+    });
+  });
+
+  // ---- FAQ search filter ----
+  const faqSearch = document.getElementById('faqSearch');
+  faqSearch.addEventListener('input', () => {
+    const term = faqSearch.value.toLowerCase().trim();
+    document.querySelectorAll('.faq-item').forEach(item => {
+      item.style.display = item.textContent.toLowerCase().includes(term) ? '' : 'none';
+    });
+  });
+
+  // ---- back to top ----
+  const toTop = document.getElementById('toTop');
+  window.addEventListener('scroll', () => toTop.classList.toggle('show', window.scrollY > 300));
+  toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  // ---- modals ----
+  document.querySelectorAll('[data-open]').forEach(b =>
+    b.addEventListener('click', () => document.getElementById(b.dataset.open).classList.add('open')));
+  document.querySelectorAll('[data-close]').forEach(b =>
+    b.addEventListener('click', () => document.getElementById(b.dataset.close).classList.remove('open')));
+  document.querySelectorAll('.modal').forEach(m =>
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
+  });
+</script>
+</body>
+</html>
